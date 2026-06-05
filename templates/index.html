@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexRetail — Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void:     #07060f;
+      --bg-deep:     #0d0b14;
+      --bg-card:     #13101f;
+      --bg-panel:    #181326;
+      --border-dim:  #2a1a4e;
+      --border-glow: #5b21b6;
+      --purple-dark: #3b0764;
+      --purple-mid:  #6b21a8;
+      --purple-hi:   #a855f7;
+      --violet:      #c084fc;
+      --cyan:        #22d3ee;
+      --cyan-dim:    #0e7490;
+      --green:       #4ade80;
+      --red:         #f87171;
+      --text-main:   #e2e0f0;
+      --text-dim:    #8b85a8;
+      --text-code:   #c4b5fd;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { height: 100%; }
+
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(107,33,168,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(34,211,238,0.08) 0%, transparent 55%),
+        repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(91,33,182,0.06) 39px, rgba(91,33,182,0.06) 40px),
+        repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(91,33,182,0.04) 39px, rgba(91,33,182,0.04) 40px);
+      color: var(--text-main);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+      padding: 0 0 60px;
+    }
+
+    /* ── Top bar ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 36px;
+      border-bottom: 1px solid var(--border-dim);
+      background: rgba(13,11,20,0.92);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--purple-hi);
+      text-shadow: 0 0 20px rgba(168,85,247,0.6), 0 0 60px rgba(168,85,247,0.2);
+    }
+    .logo span { color: var(--cyan); }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    /* ── Layout ── */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+      padding: 28px 36px 0;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 0 0 0 transparent,
+                  inset 0 1px 0 rgba(255,255,255,0.04);
+      transition: border-color 0.3s;
+    }
+    .card:hover { border-color: var(--border-glow); }
+
+    .card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: var(--violet);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px; height: 16px;
+      background: linear-gradient(to bottom, var(--purple-hi), var(--cyan));
+      border-radius: 2px;
+    }
+
+    /* ── Inventory table ── */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border-dim);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.82rem;
+    }
+
+    thead th {
+      background: var(--purple-dark);
+      color: var(--violet);
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 12px 16px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    thead th:first-child { border-radius: 9px 0 0 0; }
+    thead th:last-child  { border-radius: 0 9px 0 0; }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-dim);
+      transition: background 0.15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(107,33,168,0.12); }
+
+    td {
+      padding: 11px 16px;
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+    td .prod-name { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 0.95rem; }
+    td .sku-badge {
+      display: inline-block;
+      background: rgba(168,85,247,0.12);
+      border: 1px solid var(--border-glow);
+      border-radius: 4px;
+      padding: 1px 8px;
+      font-size: 0.72rem;
+      color: var(--text-code);
+      letter-spacing: 0.05em;
+    }
+    td .qty {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--cyan);
+    }
+    td .qty.low { color: var(--red); }
+    td .price { color: var(--green); }
+
+    /* ── Right panel ── */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── Form elements ── */
+    .field-group { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      display: block;
+      width: 100%;
+      background: var(--bg-void);
+      color: var(--text-main);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.82rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 12px;
+    }
+    input:focus {
+      border-color: var(--purple-hi);
+      box-shadow: 0 0 0 3px rgba(168,85,247,0.15);
+    }
+    input::placeholder { color: #3d3557; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 12px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple-hi), var(--purple-mid));
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(168,85,247,0.35);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(168,85,247,0.5);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-checkout {
+      background: linear-gradient(135deg, var(--cyan), var(--cyan-dim));
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(34,211,238,0.25);
+    }
+    .btn-checkout:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(34,211,238,0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ── Status messages ── */
+    .status-msg {
+      min-height: 22px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      margin-top: 10px;
+      border-radius: 6px;
+      padding: 0;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .status-msg.visible {
+      padding: 8px 12px;
+    }
+    .status-msg.success {
+      color: var(--green);
+      background: rgba(74,222,128,0.08);
+      border: 1px solid rgba(74,222,128,0.2);
+    }
+    .status-msg.error {
+      color: var(--red);
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.2);
+    }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border-dim);
+      margin: 4px 0 16px;
+    }
+
+    /* ── Loading state ── */
+    .loading-row td {
+      text-align: center;
+      padding: 32px;
+      color: var(--text-dim);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── Animations ── */
+    @keyframes row-in {
+      from { opacity: 0; transform: translateX(-8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    tbody tr { animation: row-in 0.25s ease both; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-void); }
+    ::-webkit-scrollbar-thumb { background: var(--border-glow); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">APEX<span>RETAIL</span></div>
+    <div class="status-indicator">
+      <span class="status-dot"></span>
+      SYSTEM ONLINE &nbsp;|&nbsp; PORT 18080
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <!-- ── Left: Inventory table ── -->
+    <div class="card">
+      <div class="card-title">Live Warehouse Stock</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Category</th>
+              <th>Qty</th>
+              <th>Unit Price</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-tbody">
+            <tr class="loading-row">
+              <td colspan="6">⟳ LOADING INVENTORY DATA…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Right: Controls ── -->
+    <div class="side-panel">
+
+      <!-- Add Product -->
+      <div class="card">
+        <div class="card-title">Add New Product</div>
+
+        <div class="form-grid">
+          <div class="full">
+            <label>Product Name</label>
+            <input type="text" id="p_name" placeholder="e.g. Wireless Headset">
+          </div>
+          <div>
+            <label>SKU Code</label>
+            <input type="text" id="p_sku" placeholder="e.g. WH-09">
+          </div>
+          <div>
+            <label>Category</label>
+            <input type="text" id="p_cat" placeholder="e.g. Audio">
+          </div>
+          <div>
+            <label>Qty</label>
+            <input type="number" id="p_qty" placeholder="0" min="0">
+          </div>
+          <div>
+            <label>Unit Price ($)</label>
+            <input type="number" id="p_price" placeholder="0.00" step="0.01" min="0">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btn-add" onclick="addProduct()">
+          ▲ Save to Cloud Engine
+        </button>
+        <div class="status-msg" id="add-status"></div>
+      </div>
+
+      <!-- Checkout -->
+      <div class="card">
+        <div class="card-title">Mobile Checkout</div>
+
+        <label>Product ID</label>
+        <input type="number" id="c_id" placeholder="Enter product #" min="1">
+
+        <label>Quantity to Buy</label>
+        <input type="number" id="c_qty" placeholder="e.g. 2" min="1">
+
+        <button class="btn btn-checkout" id="btn-checkout" onclick="checkoutProduct()">
+          ◈ Process Transaction
+        </button>
+        <div class="status-msg" id="checkout-status"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ────────────────────────────────────────────
+    //  Utility: show a status message then fade
+    // ────────────────────────────────────────────
+    function showStatus(elId, text, type, durationMs = 4000) {
+      const el = document.getElementById(elId);
+      el.className = `status-msg visible ${type}`;
+      el.textContent = text;
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.className = 'status-msg';
+        el.textContent = '';
+      }, durationMs);
+    }
+
+    function setLoading(btnId, loading) {
+      document.getElementById(btnId).disabled = loading;
+    }
+
+    // ────────────────────────────────────────────
+    //  Load & render inventory
+    // ────────────────────────────────────────────
+    async function loadInventory() {
+      try {
+        const res  = await fetch('/api/inventory');
+        const data = await res.json();
+        const tbody = document.getElementById('inventory-tbody');
+        tbody.innerHTML = '';
+
+        if (!data.length) {
+          tbody.innerHTML = '<tr class="loading-row"><td colspan="6">NO INVENTORY RECORDS FOUND</td></tr>';
+          return;
+        }
+
+        // FIX: Parse qty as integer, price as float — the original sent
+        //      these as strings from the form without parseInt/parseFloat.
+        data.forEach(item => {
+          const qty   = parseInt(item.stock_quantity, 10);
+          const price = parseFloat(item.unit_price);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${item.product_id}</td>
+            <td><span class="prod-name">${esc(item.product_name)}</span></td>
+            <td><span class="sku-badge">${esc(item.sku)}</span></td>
+            <td>${esc(item.category)}</td>
+            <td><span class="qty${qty < 10 ? ' low' : ''}">${qty}</span></td>
+            <td><span class="price">$${price.toFixed(2)}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Inventory load failed:', err);
+        document.getElementById('inventory-tbody').innerHTML =
+          '<tr class="loading-row"><td colspan="6">⚠ FAILED TO REACH SERVER</td></tr>';
+      }
+    }
+
+    // Minimal HTML escaping to prevent XSS in the table.
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ────────────────────────────────────────────
+    //  Add product
+    //  FIX: Send qty and price as numbers, not
+    //       strings — the original JSON.stringify
+    //       of .value sent them as raw strings,
+    //       causing the C++ parser to read wrong
+    //       values when price had a decimal point.
+    // ────────────────────────────────────────────
+    async function addProduct() {
+      const name  = document.getElementById('p_name').value.trim();
+      const sku   = document.getElementById('p_sku').value.trim();
+      const cat   = document.getElementById('p_cat').value.trim();
+      const qty   = parseInt(document.getElementById('p_qty').value, 10);
+      const price = parseFloat(document.getElementById('p_price').value);
+
+      if (!name || !sku) {
+        showStatus('add-status', '⚠ Product name and SKU are required.', 'error');
+        return;
+      }
+      if (isNaN(qty) || qty < 0) {
+        showStatus('add-status', '⚠ Quantity must be a non-negative integer.', 'error');
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        showStatus('add-status', '⚠ Price must be a non-negative number.', 'error');
+        return;
+      }
+
+      setLoading('btn-add', true);
+
+      try {
+        const res = await fetch('/api/inventory/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          // FIX: qty and price are sent as numbers, not strings.
+          body: JSON.stringify({ product_name: name, sku, category: cat,
+                                 stock_quantity: qty, unit_price: price })
+        });
+        const result = await res.json();
+
+        if (result.success) {
+          showStatus('add-status', '✔ Stock saved successfully!', 'success');
+          ['p_name','p_sku','p_cat','p_qty','p_price'].forEach(id =>
+            document.getElementById(id).value = '');
+          loadInventory();
+        } else {
+          showStatus('add-status', `✖ ${result.message || 'Server rejected the entry.'}`, 'error');
+        }
+      } catch (err) {
+        showStatus('add-status', '✖ Network error — server unreachable.', 'error');
+      } finally {
+        setLoading('btn-add', false);
+      }
+    }
+
+    // ────────────────────────────────────────────
+    //  Checkout
+    // ────────────────────────────────────────────
+    async function checkoutProduct() {
+      const product_id = parseInt(document.getElementById('c_id').value, 10);
+      const quantity   = parseInt(document.getElementById('c_qty').value, 10);
+
+      if (isNaN(product_id) || product_id < 1) {
+        showStatus('checkout-status', '⚠ Enter a valid product ID.', 'error');
+        return;
+      }
+      if (isNaN(quantity) || quantity < 1) {
+        showStatus('checkout-status', '⚠ Quantity must be at least 1.', 'error');
+        return;
+      }
+
+      setLoading('btn-checkout', true);
+
+      try {
+        const res = await fetch('/api/mobile/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ product_id, quantity })
+        });
+        const result = await res.json();
+
+        if (result.success) {
+          const total = parseFloat(result.total).toFixed(2);
+          showStatus('checkout-status', `✔ Transaction complete — Total: $${total}`, 'success');
+          document.getElementById('c_id').value  = '';
+          document.getElementById('c_qty').value = '';
+          loadInventory();
+        } else {
+          showStatus('checkout-status', `✖ ${result.message || 'Transaction failed.'}`, 'error');
+        }
+      } catch (err) {
+        showStatus('checkout-status', '✖ Network error — server unreachable.', 'error');
+      } finally {
+        setLoading('btn-checkout', false);
+      }
+    }
+
+    // Boot.
+    window.addEventListener('DOMContentLoaded', loadInventory);
+  </script>
+</body>
+</html>
